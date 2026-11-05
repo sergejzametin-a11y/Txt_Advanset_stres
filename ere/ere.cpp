@@ -4,7 +4,7 @@
 
 using namespace std;
 
-enum Menu { Move, Shop, Fight, In_place, Inventar };
+enum Menu { Move, Shop, Fight, In_place, Inventar, Stess };
 Menu State = Move;
 Menu mem_state;
 
@@ -43,7 +43,7 @@ struct PC {
     string name;
     int locate_current;
     int Hp;
-    int Sre;
+    int stress;
 };
 
 
@@ -59,10 +59,15 @@ struct invent {
 int Kilometr;
 int memr_kilo;
 
+int sdamage;
 
 int use;
 
 int cloc;
+
+int scrum;
+int breath;
+
 
 invent invetar;
 string does;
@@ -119,6 +124,8 @@ void init_world() {
     Kilometr = 2;
     memr_kilo = 2;
     me[0].locate_current = 0;
+    me[0].stress = 100;
+	me[0].Hp = 100;
 
     step[0].name = "Свороток";
     step[0].loc1 = locate[3].id;
@@ -154,9 +161,10 @@ void init_world() {
     
 
     cloc = 10;
-    invetar.loot.push_back({ 0 });
-    invetar.loot.push_back({ 1 });
-    invetar.loot.push_back({ 2 });
+    
+    scrum = 0;
+	breath = 0;
+  
     use = 0;
     mem_state = Move;
 }
@@ -191,6 +199,7 @@ void was() {
         {
             mem_state = State;
             State = Inventar;
+			return;
         }
         if (Kilometr == locate[me[0].locate_current].id) {
             Kilometr = memr_kilo;
@@ -201,6 +210,14 @@ void was() {
             memr_kilo = Kilometr;
             Kilometr = locate[me[0].locate_current].id;
             
+        }
+		if (me[0].stress >= 100) {
+			State = Stess;
+			return;
+		}
+        else
+        {
+			me[0].stress += 1;
         }
 
         if (does != "Остаться") 
@@ -248,9 +265,10 @@ void was() {
 
             
             State = In_place;
+            return;
         }
-        cout << "\nЛокация " << locate[me[0].locate_current].name << "\n\n" << "Описание: " << locate[me[0].locate_current].origin << "\n\n" << "Что есть: " << locate[me[0].locate_current].desc_loot << "\n\n" << "Кто есть: " << locate[me[0].locate_current].check_peiper << "\n\n";
-        return;
+        
+        
 
         
     }
@@ -261,6 +279,7 @@ void plase() {
 
     while (true)
     {
+        cout << "\nЛокация " << locate[me[0].locate_current].name << "\n\n" << "Описание: " << locate[me[0].locate_current].origin << "\n\n" << "Что есть: " << locate[me[0].locate_current].desc_loot << "\n\n" << "Кто есть: " << locate[me[0].locate_current].check_peiper << "\n\n";
         cout << "Ваши действия?\n\n  Осматрерться \n  Уйти \n  Подаждать\n\nСуммка\n\n";
         cin >> does;
         cout << "\n\n";
@@ -268,6 +287,7 @@ void plase() {
         {
             mem_state = State;
             State = Inventar;
+            return;
         }
         if (does != "Уйти") {
             if (does == "Подаждать") {
@@ -337,12 +357,101 @@ void plase() {
 
 
 };
+
+void Heart_Attack() 
+{
+    while (me[0].stress >= 10)
+    {
+        cout<<  "\nТвои руки дрожат, ноги подкашиваются, ты падаешь, опираяясь на руки\n Что? ЧТО? что? Что Делать?\n\n";
+		cout << "Пульс: " << 180 - me[0].Hp << "\n\n";
+
+        for (size_t h = 0; h < invetar.loot.size(); h++)
+        {
+            if (loot[h - 1].sress >= 1) {
+                cout << "\nИспользуешь ли?" << loot[h - 1].name << "\n";
+            }
+            cin >> does;
+            cout << "\n\n";
+            if (does == "нет") 
+            {    
+
+				break;
+			}
+            for (size_t ih = 0; ih < invetar.loot.size(); ih++)
+            {
+                if (loot[invetar.loot[ih]].name == does) {
+                    cout << "\tТы используешь " << loot[ih - 1].name << "\n\n";
+                    invetar.loot.erase(remove(invetar.loot.begin(), invetar.loot.end(), ih), invetar.loot.end());
+                    me[0].stress -= loot[ih - 1].sress;
+                    cout << "\nТы оцениваешь своё состояние на " << 100 - me[0].stress << " из 100\n";
+                    use = 1;
+
+
+                }
+                else if (use == 0)
+                {
+                    cout << "\nЧто\n\n";
+                }
+                else {
+                    use = 0;
+                }
+            }
+        }
+            
+
+                cout << "\nМожет отдышатся? или Кричать? ИЛИ успокоится?\n\n";
+                cin >> does;
+
+                if (does == "Отдышаться") {
+                    breath = 1;
+                }
+                else if (does == "Кричать" and breath != 1)
+                {
+                    scrum += 1;
+
+                }
+                else
+                {
+                    cout << "\n Ты не смог издать голос \n";
+                }
+
+                if (does == "Успокоится" and scrum >= 1 and breath >= 1) {
+
+                    cout << "\nТы успокоился, твой пульс нормализовался\n";
+                    me[0].stress -= 100;
+                }
+
+
+
+
+
+
+
+
+            
+		
+
+        
+
+        
+
+
+
+
+       
+
+
+
+    }
+
+}
+
 void bag() 
 {
     while (true)
     {
         cout << "\nУ тебя в карманах\n\n---------------------------------------\n";
-        for (size_t y = 0; y < invetar.loot.size(); y++)
+        for (size_t y = 0; y < invetar.loot.size()+1; y++)
         {
             cout << loot[y].name << "\n";
 
@@ -390,7 +499,11 @@ int main() {
             bag();
             break;
         }
-
+		case Stess:
+		{
+			Heart_Attack();
+			break;
+		}
         default:
             break;
         }
