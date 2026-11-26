@@ -4,8 +4,8 @@
 
 using namespace std;
 
-enum Menu { Move, Shop, Fight, In_place, Inventar, Stess };
-Menu State = Move;
+enum Menu { Move, Shop, Fight, In_place, Inventar, Stess, Talk };
+Menu State = Talk;
 Menu mem_state;
 
 struct Stuff
@@ -38,12 +38,35 @@ struct door {
 
 };
 
+struct answer
+{
+    string answer;
+    int currentDio;
+};
+
+
+struct diolog {
+    string qwestion;
+    vector <answer> variands;
+    int ID;
+
+};
+
+
+struct narativ {
+    string text;
+    int stress_lv;
+
+};
+
 
 struct PC {
     string name;
     int locate_current;
     int Hp;
     int stress;
+    int ID;
+    int dialop;
 };
 
 
@@ -64,10 +87,12 @@ int sdamage;
 int use;
 
 int cloc;
+int tlk;
 
 int scrum;
 int breath;
 
+int mem_npc;
 
 invent invetar;
 string does;
@@ -80,6 +105,13 @@ door step[10];
 
 vector<Stuff> loot;
 
+
+vector<diolog> dialog;
+vector<diolog> cuurrentDio;
+vector<narativ> narativText;
+
+
+PC NPC[11];
 PC me[3];
 void init_world() {
     locate[0].name = "Поляна";
@@ -124,7 +156,7 @@ void init_world() {
     Kilometr = 2;
     memr_kilo = 2;
     me[0].locate_current = 0;
-    me[0].stress = 100;
+    me[0].stress = 0;
 	me[0].Hp = 100;
 
     step[0].name = "Свороток";
@@ -158,7 +190,40 @@ void init_world() {
     loot.push_back({ "Мох","Мягкий, зелёный, очень приятный на ощуп","Нет",-2,2 });
     loot.push_back({ "Цветок","Нежный и маленький елый бутон пахнет мёдом","Однаразовый",-5,3 });
 
+    NPC[0].name = "Кроль";
+    NPC[0].ID = 0;
+    NPC[0].locate_current = 0;
+    NPC[0].stress = 12;
     
+
+    
+
+    narativText.push_back({ "\nВсё обычно",50 });
+    narativText.push_back({ "\nВсё ЯВНО плохо",80 });
+    narativText.push_back({ "\nВсё отлично",0 });
+
+    diolog st("");
+    st.variands.push_back({ "\nНичего",100 });
+
+    diolog k0("Кроль: Воды?\n");
+    k0.ID = 0;
+    k0.variands.push_back({"\nКто?",1});
+    k0.variands.push_back({ "\nКак?" ,2});
+    dialog.push_back(k0);
+
+    diolog k1("Кроль: Я Кроль, воду так понимаю ты не будешь\n Кроль выпивает стакан воды к тебя на глазах\n");
+    k1.ID = 0;
+    dialog.push_back(k1);
+
+    diolog k2("Кроль: Мне кусты не враги, да троп сюда больше чем ты знаешь, воды?\n");
+    k2.ID = 0;
+    k2.variands.push_back({ "\nХочу",3 });
+    
+    dialog.push_back(k2);
+    
+    
+
+
 
     cloc = 10;
     
@@ -167,6 +232,16 @@ void init_world() {
   
     use = 0;
     mem_state = Move;
+
+    tlk = 0;
+
+
+
+
+
+
+
+    does = "Кроль";
 }
 
 
@@ -292,6 +367,27 @@ void plase() {
         if (does != "Уйти") {
             if (does == "Подаждать") {
                 cloc += 1;
+                
+                cout << "\n\n Ты видишь";
+                
+                for (size_t w = 0; w < 11; w++)
+                {
+                    if (NPC[w].locate_current == me[0].locate_current)
+                    {
+                        cout <<"\n" << NPC[w].name;
+                    }
+                }
+
+                cout << "\nНикого\n\n С кем ты говоришь?\n\n";
+                cin >> does;
+                cout << "\n\n";
+                if (does != "Никого") {
+                    
+                    State = Talk;
+                    return;
+                }
+                
+
             }
             else {
                 while (true)
@@ -446,6 +542,47 @@ void Heart_Attack()
 
 }
 
+void talk()
+{
+    cout << "\n";
+    for (size_t w = 0; w < 1; w++)
+    {
+        for (size_t w2 = 0; w2 < dialog.size(); w2++)
+        {
+            if (NPC[w].ID == dialog[w2].ID) {
+                cout << dialog[w2].qwestion;
+                mem_npc = NPC[w].ID;
+                break;
+            }
+        }
+        break;
+    }
+    cout << "\nМысли ответа\n\n";
+    for (size_t y = 0; y < dialog[mem_npc].variands.size(); y++)
+    {
+        cout << dialog[mem_npc].variands[y].answer;
+    }
+    cout << "\n\n";
+    cin >> does;
+    while (tlk==0) 
+    {
+        for (size_t y = 0; y < dialog[mem_npc].variands.size(); y++)
+        {
+            if (does == dialog[mem_npc].variands[y].answer) 
+            {
+
+            }
+        }
+        
+
+    
+    }
+    tlk = 0;
+    State = In_place;
+    return;
+}
+
+
 void bag() 
 {
     while (true)
@@ -504,6 +641,11 @@ int main() {
 			Heart_Attack();
 			break;
 		}
+        case Talk:
+        {
+            talk();
+            break;
+        }
         default:
             break;
         }
