@@ -4,8 +4,8 @@
 
 using namespace std;
 
-enum Menu { Move, Shop, Fight, In_place, Inventar, Stess, Talk };
-Menu State = Talk;
+enum Menu { Move, Shop, Fight, In_place, Inventar, Stess, Talk};
+Menu State = Fight;
 Menu mem_state;
 
 struct Stuff
@@ -93,6 +93,7 @@ int scrum;
 int breath;
 
 int mem_npc;
+int answ_id;
 
 invent invetar;
 string does;
@@ -112,6 +113,7 @@ vector<narativ> narativText;
 
 
 PC NPC[11];
+PC Viland[2];
 PC me[3];
 void init_world() {
     locate[0].name = "Поляна";
@@ -190,9 +192,15 @@ void init_world() {
     loot.push_back({ "Мох","Мягкий, зелёный, очень приятный на ощуп","Нет",-2,2 });
     loot.push_back({ "Цветок","Нежный и маленький елый бутон пахнет мёдом","Однаразовый",-5,3 });
 
+    Viland[0].name="Волчара";
+    Viland[0].stress = 30;
+    Viland[0].Hp = 20;
+    Viland[0].locate_current = 0;
+    Viland[0].ID = 0;
+
     NPC[0].name = "Кроль";
     NPC[0].ID = 0;
-    NPC[0].locate_current = 0;
+    NPC[0].locate_current = 1;
     NPC[0].stress = 12;
     
 
@@ -207,19 +215,30 @@ void init_world() {
 
     diolog k0("Кроль: Воды?\n");
     k0.ID = 0;
-    k0.variands.push_back({"\nКто?",1});
-    k0.variands.push_back({ "\nКак?" ,2});
+    k0.variands.push_back({"Кто?",1});
+    k0.variands.push_back({ "Как?" ,2});
     dialog.push_back(k0);
 
     diolog k1("Кроль: Я Кроль, воду так понимаю ты не будешь\n Кроль выпивает стакан воды к тебя на глазах\n");
-    k1.ID = 0;
+    k1.ID = 1;
+    k1.variands.push_back({ "Уйти",99});
     dialog.push_back(k1);
 
     diolog k2("Кроль: Мне кусты не враги, да троп сюда больше чем ты знаешь, воды?\n");
-    k2.ID = 0;
-    k2.variands.push_back({ "\nХочу",3 });
-    
+    k2.ID = 2;
+    k2.variands.push_back({ "Хочу",3 });
     dialog.push_back(k2);
+
+    diolog k3("Кроль: Держи! и пока\n");
+    k3.ID = 3;
+    k3.variands.push_back({ "Уйти",99});
+    dialog.push_back(k3);
+
+    diolog k99("\n");
+    k99.ID = 99;
+    k99.variands.push_back({ "Уйти",99});
+    dialog.push_back(k3);
+    
     
     
 
@@ -234,6 +253,7 @@ void init_world() {
     mem_state = Move;
 
     tlk = 0;
+    
 
 
 
@@ -354,7 +374,22 @@ void plase() {
 
     while (true)
     {
+        for (size_t v = 0; v < 3; v++)
+        {
+            if (me[0].locate_current == Viland[v].locate_current)
+            {
+                cout << "\nЛокация " << locate[me[0].locate_current].name << " Кажутся ты тут не один\n";
+                mem_npc = Viland[v].ID;
+
+                State = Fight;
+                return;
+
+
+            }
+        }
+        
         cout << "\nЛокация " << locate[me[0].locate_current].name << "\n\n" << "Описание: " << locate[me[0].locate_current].origin << "\n\n" << "Что есть: " << locate[me[0].locate_current].desc_loot << "\n\n" << "Кто есть: " << locate[me[0].locate_current].check_peiper << "\n\n";
+        
         cout << "Ваши действия?\n\n  Осматрерться \n  Уйти \n  Подаждать\n\nСуммка\n\n";
         cin >> does;
         cout << "\n\n";
@@ -550,37 +585,95 @@ void talk()
         for (size_t w2 = 0; w2 < dialog.size(); w2++)
         {
             if (NPC[w].ID == dialog[w2].ID) {
-                cout << dialog[w2].qwestion;
+                cout << "\n" << dialog[w2].qwestion;
                 mem_npc = NPC[w].ID;
                 break;
             }
         }
         break;
     }
-    cout << "\nМысли ответа\n\n";
+    cout << "\nМысли ответа\n\n/?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/.\n";
     for (size_t y = 0; y < dialog[mem_npc].variands.size(); y++)
     {
-        cout << dialog[mem_npc].variands[y].answer;
+        cout <<"\n" << dialog[mem_npc].variands[y].answer;
     }
+    cout << "\n\n/?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/.";
     cout << "\n\n";
     cin >> does;
     while (tlk==0) 
     {
-        for (size_t y = 0; y < dialog[mem_npc].variands.size(); y++)
+       
+
+        for ( size_t y = 0; mem_npc != 99 and y < dialog[mem_npc].variands.size(); y++)
         {
+
+
             if (does == dialog[mem_npc].variands[y].answer) 
             {
+                
+                mem_npc = dialog[mem_npc].variands[y].currentDio;
+               
+
 
             }
-        }
-        
 
+
+        }
+        if (mem_npc == 99)
+        {
+
+            tlk = 1;
+            break;
+
+        }
+        else
+        {
+            cout << dialog[mem_npc].qwestion;
+            cout << "\nМысли ответа\n\n/?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/.\n";
+            for (size_t y = 0; y < dialog[mem_npc].variands.size(); y++)
+            {
+                cout << "\n" << dialog[mem_npc].variands[y].answer;
+            }
+            cout << "\n\n/?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/./?/!/.";
+            cout << "\n\n";
+            cin >> does;
+        }
     
     }
     tlk = 0;
     State = In_place;
     return;
 }
+
+
+
+void Attak() 
+{
+    mem_npc = 0; //УБРАЬ И ИСМЕНИТЬ СТЕТ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    cout << "\n\n Ты увидел " << Viland[mem_npc].name << "\nТвой пульс: " << 180-me[0].Hp << "\n";
+    cout << "Твои действия? \nОбойти\nСразиться\n";
+    cin >> does;
+    cout << "\n\n";
+
+    if (does != "Обойти") 
+    {
+        me[0];
+    }
+    else 
+    {
+
+    
+    }
+
+
+
+}
+
+
+
+
+
+
 
 
 void bag() 
@@ -644,6 +737,11 @@ int main() {
         case Talk:
         {
             talk();
+            break;
+        }
+        case Fight:
+        {
+            Attak();
             break;
         }
         default:
