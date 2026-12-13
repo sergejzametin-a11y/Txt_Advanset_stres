@@ -5,7 +5,7 @@
 using namespace std;
 
 enum Menu { Move, Shop, Fight, In_place, Inventar, Stess, Talk};
-Menu State = Fight;
+Menu State = In_place;
 Menu mem_state;
 
 struct Stuff
@@ -100,7 +100,7 @@ string does;
 
 Stuff thing[10];
 
-world locate[5];
+world locate[10];
 
 door step[10];
 
@@ -137,9 +137,33 @@ void init_world() {
     locate[2].name = "Дом";
     locate[2].origin = "Пустой и маленький, холоный подва, пыльный зал, спальня, лишь кухня с постаяным звоном посуды тут наполнена жизнью";
     locate[2].desc_loot = "Еда, одежда ";
-    locate[2].check_peiper = "Михаил ";
+    locate[2].check_peiper = " ";
     locate[2].id = 2;
-    locate[2].steps = 1;
+    locate[2].steps = 4;
+
+    locate[5].name = "Кухня";
+    locate[5].origin = "Полна еды, но ничего есть на ней не хочется. Хотя сама кухня выглядит уютно";
+    locate[5].desc_loot = "Посуда ";
+    locate[5].check_peiper = " ";
+    locate[5].id = 5;
+    locate[5].steps = 1;
+
+    locate[6].name = "Зал";
+    locate[6].origin = "Пыли тут около сантиметра. По крайней мере оно так выглядит. Находиться туи не приятно";
+    locate[6].desc_loot = "Одежда ";
+    locate[6].check_peiper = " ";
+    locate[6].id = 6;
+    locate[6].steps = 1;
+
+    locate[7].name = "Подвал";
+    locate[7].origin = "Сыро. Пахнет очень ужасно, хочется уйти";
+    locate[7].desc_loot = "Еда, одежда ";
+    locate[7].check_peiper = " ";
+    locate[7].id = 7;
+    locate[7].steps = 1;
+
+
+
    
     locate[3].name = "Главная площядь";
     locate[3].origin = "Когда-то шумное место, но в последнее время никого кроме 2 стариков тут и нет ";
@@ -155,9 +179,9 @@ void init_world() {
     locate[4].id = 4;
     locate[4].steps = 1;
   
-    Kilometr = 2;
-    memr_kilo = 2;
-    me[0].locate_current = 0;
+    Kilometr = 7;
+    memr_kilo = 7;
+    me[0].locate_current = 2;
     me[0].stress = 0;
 	me[0].Hp = 100;
 
@@ -186,6 +210,22 @@ void init_world() {
     step[4].loc2 = locate[3].id;
     step[4].lock = 0;
 
+    step[5].name = "Дверь";
+    step[5].loc1 = locate[2].id;
+    step[5].loc2 = locate[5].id;
+    step[5].lock = 0;
+
+    step[6].name = "Проход";
+    step[6].loc1 = locate[2].id;
+    step[6].loc2 = locate[6].id;
+    step[6].lock = 0;
+
+    step[7].name = "Люк";
+    step[7].loc1 = locate[2].id;
+    step[7].loc2 = locate[7].id;
+    step[7].lock = 0;
+
+
     loot.push_back({ "","","",0,-1 });
     loot.push_back({ "","","",0,0 });
     loot.push_back({"Стекло","Остый кусок стекла, для боя не подойдёт, сам изрежишь руку","Однаразовый",10,1});
@@ -197,6 +237,13 @@ void init_world() {
     Viland[0].Hp = 20;
     Viland[0].locate_current = 0;
     Viland[0].ID = 0;
+
+    Viland[2].name = "Волчара";
+    Viland[2].stress = 30;
+    Viland[2].Hp = 20;
+    Viland[2].locate_current = 0;
+    Viland[2].ID = 0;
+
 
     NPC[0].name = "Кроль";
     NPC[0].ID = 0;
@@ -649,22 +696,45 @@ void talk()
 
 void Attak() 
 {
-    mem_npc = 0; //УБРАЬ И ИСМЕНИТЬ СТЕТ !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    cout << "\n\n Ты увидел " << Viland[mem_npc].name << "\nТвой пульс: " << 180-me[0].Hp << "\n";
-    cout << "Твои действия? \nОбойти\nСразиться\n";
+    
+    cout << "\n\n Ты увидел " << Viland[mem_npc].name << "\n\n\tТвой пульс: " << 180-me[0].Hp << "\n";
+    cout << "Твои действия?\n\n -------------------------------- \nОбойти\nСразиться\n --------------------------------";
+    cout << "\n\n";
     cin >> does;
     cout << "\n\n";
 
     if (does != "Обойти") 
     {
-        me[0];
+        me[0].Hp=me[0].Hp - Viland[mem_npc].Hp;
     }
     else 
     {
-
+        me[0].stress = me[0].stress + Viland[mem_npc].stress;
     
     }
+    if (me[0].Hp > 0 and me[0].stress < 100)
+    {
+        Viland[mem_npc].locate_current = -1;
 
+        cout << "Враг больше не прегождпет тебе дорогу";
+
+        State = In_place;
+        return;
+
+    }
+    else
+    {
+        if (me[0].stress > 99) {
+            cout << "Волнение растёт сердце бьёт, кровь сжигает из нутри. Тело не выдержало напрежение. Ты погиб";
+            //+final
+        }
+        else 
+        {
+        
+            cout << "В этой битве ты погиб, твоё тело останится там, тебя не съндят, мясо слишком жеское от стресса, но и вылечить тебя некому";
+            //+final
+        }
+    }
 
 
 }
