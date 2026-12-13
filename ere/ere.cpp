@@ -147,6 +147,7 @@ void init_world() {
     locate[5].check_peiper = " ";
     locate[5].id = 5;
     locate[5].steps = 1;
+    locate[5].list_loot.push_back({ 4 });
 
     locate[6].name = "Зал";
     locate[6].origin = "Пыли тут около сантиметра. По крайней мере оно так выглядит. Находиться туи не приятно";
@@ -208,7 +209,7 @@ void init_world() {
     step[4].name = "Площядь";
     step[4].loc1 = locate[2].id;
     step[4].loc2 = locate[3].id;
-    step[4].lock = 0;
+    step[4].lock = 4;
 
     step[5].name = "Дверь";
     step[5].loc1 = locate[2].id;
@@ -231,6 +232,7 @@ void init_world() {
     loot.push_back({"Стекло","Остый кусок стекла, для боя не подойдёт, сам изрежишь руку","Однаразовый",10,1});
     loot.push_back({ "Мох","Мягкий, зелёный, очень приятный на ощуп","Нет",-2,2 });
     loot.push_back({ "Цветок","Нежный и маленький елый бутон пахнет мёдом","Однаразовый",-5,3 });
+    loot.push_back({ "Ключик","Маленький аккуратный ключь, легко лежит в руке","Однаразовый",10,4 });
 
     Viland[0].name="Волчара";
     Viland[0].stress = 30;
@@ -238,11 +240,7 @@ void init_world() {
     Viland[0].locate_current = 0;
     Viland[0].ID = 0;
 
-    Viland[2].name = "Волчара";
-    Viland[2].stress = 30;
-    Viland[2].Hp = 20;
-    Viland[2].locate_current = 0;
-    Viland[2].ID = 0;
+    
 
 
     NPC[0].name = "Кроль";
@@ -421,8 +419,8 @@ void plase() {
 
     while (true)
     {
-        for (size_t v = 0; v < 3; v++)
-        {
+        for (size_t v = 1; v < 3; v++)
+        
             if (me[0].locate_current == Viland[v].locate_current)
             {
                 cout << "\nЛокация " << locate[me[0].locate_current].name << " Кажутся ты тут не один\n";
