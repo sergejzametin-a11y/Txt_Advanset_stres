@@ -92,6 +92,8 @@ int tlk;
 int scrum;
 int breath;
 
+int inv_k;
+
 int mem_npc;
 int answ_id;
 
@@ -113,7 +115,7 @@ vector<narativ> narativText;
 
 
 PC NPC[11];
-PC Viland[2];
+PC Viland[1];
 PC me[3];
 void init_world() {
     locate[0].name = "Поляна";
@@ -148,6 +150,7 @@ void init_world() {
     locate[5].id = 5;
     locate[5].steps = 1;
     locate[5].list_loot.push_back({ 4 });
+    
 
     locate[6].name = "Зал";
     locate[6].origin = "Пыли тут около сантиметра. По крайней мере оно так выглядит. Находиться туи не приятно";
@@ -376,9 +379,9 @@ void was() {
                         for (size_t iv = 0; iv < invetar.loot.size(); iv++)
                         {
                             if (invetar.loot[iv] == step[j].lock) {
-                                cout<< "\tТы используешь " << loot[iv-1].name << "\n\n";
+                                cout<< "\n!-!-!-!-!-!-!-!-!-!-!-!-!-!-!-!-!-!-!\n" << "\tТы используешь " << loot[iv - 1].name << "\n\n";
                                 invetar.loot.erase(remove(invetar.loot.begin(), invetar.loot.end(), iv), invetar.loot.end());
-                                cout << "Что бы пройти " << step[j].name << "\n";
+                                cout << "Что бы пройти " << step[j].name << "\n!-!-!-!-!-!-!-!-!-!-!-!-!-!-!-!-!-!-!\n";
                                 use = 1;
                                 me[0].locate_current = step[j].loc2;
 
@@ -387,8 +390,9 @@ void was() {
                         }
                         if (use == 0)
                         {
-                            
-                            cout << "Нет нужного предмета\n\n";
+                            cout << "\n*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#\n";
+                            cout << "Нет нужного предмета";
+                            cout << "\n*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#*#\n\n\n";
                         }
                         else 
                         {
@@ -417,21 +421,19 @@ void was() {
 };
 void plase() {
 
-    while (true)
-    {
-        for (size_t v = 1; v < 3; v++)
+      
         
-            if (me[0].locate_current == Viland[v].locate_current)
+            if (me[0].locate_current == Viland[0].locate_current)
             {
                 cout << "\nЛокация " << locate[me[0].locate_current].name << " Кажутся ты тут не один\n";
-                mem_npc = Viland[v].ID;
+                mem_npc = Viland[0].ID;
 
                 State = Fight;
                 return;
 
 
             }
-        }
+       
         
         cout << "\nЛокация " << locate[me[0].locate_current].name << "\n\n" << "Описание: " << locate[me[0].locate_current].origin << "\n\n" << "Что есть: " << locate[me[0].locate_current].desc_loot << "\n\n" << "Кто есть: " << locate[me[0].locate_current].check_peiper << "\n\n";
         
@@ -473,10 +475,19 @@ void plase() {
                 while (true)
                 {
                     cout << "Ты видишь:\n-------------------------------------------\n";
-                    for (size_t z = 0; z < locate[me[0].locate_current].list_loot.size(); z++)
-                    {
-                        cout << loot[z].name << "\n";
+                    inv_k = locate[me[0].locate_current].list_loot.size();
+                    for (size_t z = 0; z < inv_k; z++)
+                    { 
+                        for (size_t inv = 0; inv < 10; inv++)
+                        {
 
+
+                            if (locate[me[0].locate_current].list_loot[z] == loot[inv].id)
+                            {
+                                cout << loot[z].name << "\n";
+                            }
+                            
+                        }
                     }
                     cout << "Ничего\n-------------------------------------------\n";
                     cout << "Что взять?\n\n";
@@ -532,7 +543,7 @@ void plase() {
 
 
 
-};
+;
 
 void Heart_Attack() 
 {
